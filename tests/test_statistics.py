@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 import math
-from src.montecarlo.probability import statistics
+from montecarlo.probability import statistics
 
 
 # Expected Value Tests

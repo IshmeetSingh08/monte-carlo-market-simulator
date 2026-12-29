@@ -1,6 +1,6 @@
 import numpy as np
 import pytest
-from src.montecarlo.probability import distributions
+from montecarlo.probability import distributions
 import math
 
 # Bernoulli Simulation Tests
