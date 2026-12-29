@@ -1,4 +1,5 @@
 import numpy as np
+import math
 
 
 def expected_value(values: list[float], probabilities: list[float]) -> float:
