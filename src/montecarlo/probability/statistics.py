@@ -56,8 +56,24 @@ def expected_value(values: list[float], probabilities: list[float]) -> float:
     return float(result)
 
 def variance(values: list[float], probabilities: list[float]) -> float:
+    """
+    Calculate the variance of a discrete random variable.
+    :param values: Possible outcomes of the random variable.
+    :param probabilities: Probability associated with each outcome.
+    :return: The population variance.
+    """
     expected_x = expected_value(values,probabilities)
     squared = np.square(values)
     expected_x2 = expected_value(squared,probabilities)
 
     return float(expected_x2 - np.square(expected_x))
+
+def standard_deviation(values: list[float], probabilities: list[float]) -> float:
+    """
+    Calculate the population standard deviation of a discrete random variable.
+    :param values: Possible outcomes of the random variable.
+    :param probabilities: Probability associated with each outcome.
+    :return: The population standard deviation.
+    """
+    result = math.sqrt(variance(values, probabilities))
+    return result
