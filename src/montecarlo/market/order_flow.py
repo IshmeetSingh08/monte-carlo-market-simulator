@@ -48,6 +48,13 @@ def simulate_order_directions(
         buy_probability: float,
         rng: np.random.Generator
 ) -> np.ndarray:
+    """
+    Simulate BUY and SELL order directions using a Bernoulli distribution.
+    :param n_orders: Number of orders to simulate. Must be a positive integer.
+    :param buy_probability: Probability of an order being BUY. Must be finite and between 0 and 1 inclusive.
+    :param rng: NumPy random generator used to generate order directions.
+    :return: NumPy integer array of length n_orders, where 1 represents BUY and 0 represents SELL.
+    """
     validate_positive_integer(n_orders, "n_orders")
     validate_probability(buy_probability, "buy_probability")
     validate_rng(rng)
@@ -55,3 +62,32 @@ def simulate_order_directions(
     order_directions = rng.binomial(n=1, p=buy_probability, size=n_orders)
 
     return order_directions
+
+
+def calculate_order_flow_imbalance(order_directions: np.ndarray) -> float:
+    """
+    Calculate order-flow imbalance based on BUY and SELL orders.
+    :param order_directions: One-dimensional NumPy array containing. 1 for BUY and 0 for SELL orders.
+    :return: Float between -1 and 1 representing order-flow imbalance. Returns 0.0 if the array is empty.
+    """
+    if not isinstance(order_directions, np.ndarray):
+        raise TypeError("order_directions must be a NumPy array")
+
+    if order_directions.ndim != 1:
+        raise ValueError("order_directions must be one-dimensional")
+
+    if not np.issubdtype(order_directions.dtype, np.integer):
+        raise TypeError("order_directions must contain integers")
+
+    if not np.all(np.isin(order_directions, [0, 1])):
+        raise ValueError("order_directions must contain only 0 and 1")
+
+    if len(order_directions) == 0:
+        return 0.0
+
+    n_buy = np.sum(order_directions == 1)
+    n_sell = np.sum(order_directions == 0)
+
+    imbalance = (n_buy - n_sell) / (n_buy + n_sell)
+
+    return float(imbalance)

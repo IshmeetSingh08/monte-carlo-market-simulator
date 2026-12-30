@@ -1,7 +1,10 @@
 import numpy as np
 import pytest
-from montecarlo.market.order_flow import simulate_order_arrivals
-from montecarlo.market.order_flow import simulate_order_directions
+from montecarlo.market.order_flow import (
+    simulate_order_arrivals,
+    simulate_order_directions,
+    calculate_order_flow_imbalance
+)
 
 def test_output_length():
     result = simulate_order_arrivals(
@@ -222,3 +225,92 @@ def test_order_directions_same_seed_same_result():
     result2 = simulate_order_directions(100, 0.5, rng2)
 
     assert np.array_equal(result1, result2)
+
+
+def test_order_flow_imbalance_balanced():
+    directions = np.array([1, 0, 1, 0])
+
+    result = calculate_order_flow_imbalance(directions)
+
+    assert result == 0.0
+
+
+def test_order_flow_imbalance_buy_pressure():
+    directions = np.array([1, 1, 1, 0])
+
+    result = calculate_order_flow_imbalance(directions)
+
+    assert result == 0.5
+
+
+def test_order_flow_imbalance_sell_pressure():
+    directions = np.array([0, 0, 0, 1])
+
+    result = calculate_order_flow_imbalance(directions)
+
+    assert result == -0.5
+
+
+def test_order_flow_imbalance_all_buy():
+    directions = np.array([1, 1, 1, 1])
+
+    result = calculate_order_flow_imbalance(directions)
+
+    assert result == 1.0
+
+
+def test_order_flow_imbalance_all_sell():
+    directions = np.array([0, 0, 0, 0])
+
+    result = calculate_order_flow_imbalance(directions)
+
+    assert result == -1.0
+
+
+def test_order_flow_imbalance_empty_array():
+    directions = np.array([], dtype=int)
+
+    result = calculate_order_flow_imbalance(directions)
+
+    assert result == 0.0
+
+
+def test_order_flow_imbalance_returns_float():
+    directions = np.array([1, 1, 0, 0])
+
+    result = calculate_order_flow_imbalance(directions)
+
+    assert isinstance(result, float)
+
+
+def test_order_flow_imbalance_rejects_non_array():
+    with pytest.raises(TypeError):
+        calculate_order_flow_imbalance([1, 0, 1])
+
+
+def test_order_flow_imbalance_rejects_multidimensional_array():
+    directions = np.array([[1, 0], [1, 0]])
+
+    with pytest.raises(ValueError):
+        calculate_order_flow_imbalance(directions)
+
+
+def test_order_flow_imbalance_rejects_non_integer_array():
+    directions = np.array([1.0, 0.0, 1.0])
+
+    with pytest.raises(TypeError):
+        calculate_order_flow_imbalance(directions)
+
+
+def test_order_flow_imbalance_rejects_invalid_directions():
+    directions = np.array([1, 0, 2])
+
+    with pytest.raises(ValueError):
+        calculate_order_flow_imbalance(directions)
+
+
+def test_order_flow_imbalance_rejects_negative_directions():
+    directions = np.array([1, 0, -1])
+
+    with pytest.raises(ValueError):
+        calculate_order_flow_imbalance(directions)
